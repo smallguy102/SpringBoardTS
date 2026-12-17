@@ -225,6 +225,10 @@ typedef void (^LSBundleProxyHandler)(LSBundleProxy *proxy, BOOL *stop);
 @interface BSServicesConfiguration : NSObject
 - (id)domainForIdentifier:(NSString *)identifier;
 @end
+// Disabled (suspected cause of the bootstrap crash): remapping systemappservices
+// into the com.apple.frontboard domain during SpringBoard bootstrap, which
+// triggers _xpc_api_misuse via xpc_connection_bs_seal_listener. Unverified. Kept for reference.
+/*
 %hook BSServicesConfiguration
 - (id)domainForMachName:(NSString *)machName {
     if([machName isEqualToString:@"com.apple.frontboard.systemappservices"] || [machName isEqualToString:@"com.troll.frontboard.systemappservices"]) {
@@ -233,6 +237,7 @@ typedef void (^LSBundleProxyHandler)(LSBundleProxy *proxy, BOOL *stop);
     return %orig;
 }
 %end
+*/
 
 // returns success for any passcode
 %hook SBFUserAuthenticationController
