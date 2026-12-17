@@ -18,6 +18,7 @@ jobs:
 
       - name: Install Dependencies
         run: |
+          brew unlink openssl@1.1 2>/dev/null || true
           brew install dpkg ldid make
 
       - name: Checkout THEOS
