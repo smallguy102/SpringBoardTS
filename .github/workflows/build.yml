@@ -9,17 +9,38 @@ env:
 
 jobs:
   build-and-upload:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      - name: Restore Homebrew cache
+        id: brewcache
+        uses: actions/cache/restore@v4
+        with:
+          path: /usr/local/Cellar
+          key: brew-cellar-${{ runner.os }}-${{ runner.arch }}-v1
+
       - name: Install Dependencies
         run: |
           brew unlink openssl@1.1 2>/dev/null || true
-          brew install dpkg ldid make
+          # Linking can fail on this image; the opt/ paths below still work.
+          brew install dpkg ldid make || true
+          test -x /usr/local/opt/ldid/bin/ldid
+          test -x /usr/local/opt/dpkg/bin/dpkg-deb
+          test -x /usr/local/opt/make/libexec/gnubin/make
+          echo "/usr/local/opt/ldid/bin" >> $GITHUB_PATH
+          echo "/usr/local/opt/dpkg/bin" >> $GITHUB_PATH
+          echo "/usr/local/opt/make/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Save Homebrew cache
+        if: always() && steps.brewcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /usr/local/Cellar
+          key: brew-cellar-${{ runner.os }}-${{ runner.arch }}-v1
 
       - name: Checkout THEOS
         uses: actions/checkout@v4
