@@ -10,7 +10,7 @@ jobs:
       - run: echo "Actions is running"
 
   compile:
-    runs-on: macos-latest
+    runs-on: macos-13
     timeout-minutes: 60
     env:
       THEOS: ${{ github.workspace }}/theos
