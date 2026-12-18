@@ -42,6 +42,20 @@ jobs:
           path: /usr/local/Cellar
           key: brew-cellar-${{ runner.os }}-${{ runner.arch }}-v1
 
+      - name: Resolve iOS toolchain
+        run: |
+          echo "xcode-select: $(xcode-select -p)"
+          echo "iphoneos clang: $(xcrun -sdk iphoneos -f clang 2>&1 || true)"
+          echo "default clang: $(xcrun -f clang 2>&1 || true)"
+          xcodebuild -showsdks 2>&1 | grep -i iphoneos || true
+          CC="$(xcrun -sdk iphoneos -f clang 2>/dev/null || true)"
+          CXX="$(xcrun -sdk iphoneos -f clang++ 2>/dev/null || true)"
+          if [ -z "$CC" ]; then CC="$(xcrun -f clang)"; CXX="$(xcrun -f clang++)"; fi
+          echo "TARGET_CC=$CC" >> $GITHUB_ENV
+          echo "TARGET_CXX=$CXX" >> $GITHUB_ENV
+          echo "TARGET_LD=$CC" >> $GITHUB_ENV
+          echo "Using TARGET_CC=$CC"
+
       - name: Checkout THEOS
         uses: actions/checkout@v4
         with:
