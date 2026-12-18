@@ -26,14 +26,16 @@ jobs:
       - name: Install Dependencies
         run: |
           brew unlink openssl@1.1 2>/dev/null || true
-          # Linking can fail on this image; the opt/ paths below still work.
+          # Installs what is missing; already-installed formulas are fine.
           brew install dpkg ldid make || true
-          test -x /usr/local/opt/ldid/bin/ldid
-          test -x /usr/local/opt/dpkg/bin/dpkg-deb
-          test -x /usr/local/opt/make/libexec/gnubin/make
-          echo "/usr/local/opt/ldid/bin" >> $GITHUB_PATH
-          echo "/usr/local/opt/dpkg/bin" >> $GITHUB_PATH
-          echo "/usr/local/opt/make/libexec/gnubin" >> $GITHUB_PATH
+          # Use the Cellar directly so linking state does not matter.
+          for t in ldid/bin/ldid dpkg/bin/dpkg-deb make/libexec/gnubin/make; do
+            p=$(ls -d /usr/local/Cellar/${t%%/*}/*/${t#*/} 2>/dev/null | tail -1)
+            test -n "$p" -a -x "$p" || { echo "missing $t"; exit 1; }
+          done
+          echo "$(ls -d /usr/local/Cellar/ldid/*/bin | tail -1)" >> $GITHUB_PATH
+          echo "$(ls -d /usr/local/Cellar/dpkg/*/bin | tail -1)" >> $GITHUB_PATH
+          echo "$(ls -d /usr/local/Cellar/make/*/libexec/gnubin | tail -1)" >> $GITHUB_PATH
 
       - name: Save Homebrew cache
         if: always() && steps.brewcache.outputs.cache-hit != 'true'
