@@ -85,8 +85,8 @@ int main(int argc, char *argv[], char *envp[]) {
     void *tweakHandle = dlopen("@executable_path/SpringBoardTweak.dylib", RTLD_GLOBAL|RTLD_NOW);
     cp("tweak-done");
     if (!tweakHandle) {
-        [@(dlerror()) writeToFile:[@(getenv("LC_HOME_PATH")) stringByAppendingPathComponent:@"Documents/SpringBoardLC.txt"] atomically:YES];
-        abort();
+        FILE *ef = fopen("/var/mobile/Documents/springboardts_checkpoints.txt", "a");
+        if (ef) { fprintf(ef, "TWEAK DLOPEN FAILED: %s\n", dlerror()); fclose(ef); }
     }
     
     dlopen("/var/jb/usr/lib/TweakInject/FLEXing.dylib", RTLD_GLOBAL|RTLD_NOW);
