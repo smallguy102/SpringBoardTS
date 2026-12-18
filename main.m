@@ -67,7 +67,10 @@ int main(int argc, char *argv[], char *envp[]) {
     // Patch the function entry to jump to our replacement (no breakpoint needed).
     redirectFunction((void *)((uint64_t)os_unfair_lock_assert_owner & 0x7fffffffff),
                      (void *)((uint64_t)hook_os_unfair_lock_assert_owner & 0x7fffffffff));
-    PerformHook(os_variant_has_internal_content, hook_os_variant_has_internal_content, NULL);
+    // Direct code patch: breakpoint hooks cost an exception round trip per call, and this
+    // function is called many times during startup.
+    redirectFunction((void *)((uint64_t)os_variant_has_internal_content & 0x7fffffffff),
+                     (void *)((uint64_t)hook_os_variant_has_internal_content & 0x7fffffffff));
     cp("hook-done");
     dlopen("/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome", RTLD_GLOBAL);
     cp("springboardhome-done");
