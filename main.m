@@ -30,7 +30,12 @@ void* hook_exit(int status) {
 }
 
 int (*SBSystemAppMain)(int argc, char *argv[], char *envp[]);
+static void cp(const char *tag) {
+    FILE *f = fopen("/var/mobile/Documents/springboardts_checkpoints.txt", "a");
+    if (f) { fprintf(f, "%s cpu=%.3f wall=%.3f\n", tag, (double)clock()/CLOCKS_PER_SEC, CFAbsoluteTimeGetCurrent()); fclose(f); }
+}
 int main(int argc, char *argv[], char *envp[]) {
+    cp("main-start");
     // initialize lsd
     dispatch_async(dispatch_get_main_queue(), ^{
         // once lsd hits the run loop, stop it to continue
@@ -39,6 +44,7 @@ int main(int argc, char *argv[], char *envp[]) {
     void *csHandle = dlopen("/System/Library/Frameworks/CoreServices.framework/CoreServices", 0);
     _LSServerMain = dlsym(csHandle,"_LSServerMain");
     _LSServerMain(argc, argv, envp);
+    cp("lsserver-done");
     
     // Create symlinks (only works in LiveContainer)
     NSURL *fakeSBURL = NSBundle.mainBundle.bundleURL;
@@ -49,6 +55,7 @@ int main(int argc, char *argv[], char *envp[]) {
     }
     
     // Ignore all assertions
+    cp("symlinks-done");
     [NSThread.currentThread.threadDictionary setObject:[IgnoredAssertionHandler new] forKey:NSAssertionHandlerKey];
     
     // os_unfair_lock_assert_owner hook removed: the arm64 replacement is called from arm64e
@@ -56,8 +63,11 @@ int main(int argc, char *argv[], char *envp[]) {
     
     // Avoid frameworks crashing due to not being SpringBoard :)
     PerformHook(os_variant_has_internal_content, hook_os_variant_has_internal_content, NULL);
+    cp("hook-done");
     dlopen("/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome", RTLD_GLOBAL);
+    cp("springboardhome-done");
     void *handle = dlopen("/System/Library/PrivateFrameworks/SpringBoard.framework/SpringBoard", RTLD_GLOBAL);
+    cp("springboard-fw-done");
     
     // Disable lock screen
     NSUserDefaults *defaults = [[NSUserDefaults alloc] initWithSuiteName:@"com.apple.springboard"];
@@ -65,12 +75,15 @@ int main(int argc, char *argv[], char *envp[]) {
     [defaults setBool:YES forKey:@"SBDontLockEver"];
     
     void *tweakHandle = dlopen("@executable_path/SpringBoardTweak.dylib", RTLD_GLOBAL|RTLD_NOW);
+    cp("tweak-done");
     if (!tweakHandle) {
         [@(dlerror()) writeToFile:[@(getenv("LC_HOME_PATH")) stringByAppendingPathComponent:@"Documents/SpringBoardLC.txt"] atomically:YES];
         abort();
     }
     
     dlopen("/var/jb/usr/lib/TweakInject/FLEXing.dylib", RTLD_GLOBAL|RTLD_NOW);
+    cp("flex-done");
     SBSystemAppMain = dlsym(handle, "SBSystemAppMain");
+    cp("before-sbsystemappmain");
 	 return SBSystemAppMain(argc, argv, envp);
 }
