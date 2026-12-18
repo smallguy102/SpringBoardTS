@@ -27,6 +27,7 @@ $(APPLICATION_NAME)_FILES = \
   ellekit/mach_excServer.c \
   ellekit/ElleKitJITLessHook.m
 $(APPLICATION_NAME)_CFLAGS = -fcommon -fobjc-arc -Wno-error
+$(APPLICATION_NAME)_ARCHS = arm64 arm64e
 $(APPLICATION_NAME)_CODESIGN_FLAGS = -Sentitlements.plist -Icom.apple.springboardts
 
 include $(THEOS_MAKE_PATH)/application.mk

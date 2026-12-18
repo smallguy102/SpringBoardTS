@@ -62,6 +62,8 @@ int main(int argc, char *argv[], char *envp[]) {
     // system code and faults with an address-size fault (unsigned pointer).
     
     // Avoid frameworks crashing due to not being SpringBoard :)
+    // Ignore lock assertions (needs the arm64e slice so the replacement pointer is signed)
+    PerformHook(os_unfair_lock_assert_owner, hook_os_unfair_lock_assert_owner, NULL);
     PerformHook(os_variant_has_internal_content, hook_os_variant_has_internal_content, NULL);
     cp("hook-done");
     dlopen("/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome", RTLD_GLOBAL);
