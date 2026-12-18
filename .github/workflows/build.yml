@@ -28,6 +28,8 @@ jobs:
           brew unlink openssl@1.1 2>/dev/null || true
           # Installs what is missing; already-installed formulas are fine.
           brew install dpkg ldid make || true
+          # Cached ldid can link a libplist version that no longer exists; rebuild it.
+          brew reinstall ldid || true
           # Use the Cellar directly so linking state does not matter.
           for t in ldid/bin/ldid dpkg/bin/dpkg-deb make/libexec/gnubin/make; do
             p=$(ls -d /usr/local/Cellar/${t%%/*}/*/${t#*/} 2>/dev/null | tail -1)
