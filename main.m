@@ -51,8 +51,8 @@ int main(int argc, char *argv[], char *envp[]) {
     // Ignore all assertions
     [NSThread.currentThread.threadDictionary setObject:[IgnoredAssertionHandler new] forKey:NSAssertionHandlerKey];
     
-    // Ignore lock assertion
-    PerformHook(os_unfair_lock_assert_owner, hook_os_unfair_lock_assert_owner, NULL);
+    // os_unfair_lock_assert_owner hook removed: the arm64 replacement is called from arm64e
+    // system code and faults with an address-size fault (unsigned pointer).
     
     // Avoid frameworks crashing due to not being SpringBoard :)
     PerformHook(os_variant_has_internal_content, hook_os_variant_has_internal_content, NULL);
