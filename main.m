@@ -57,10 +57,6 @@ int main(int argc, char *argv[], char *envp[]) {
     // Avoid frameworks crashing due to not being SpringBoard :)
     PerformHook(os_variant_has_internal_content, hook_os_variant_has_internal_content, NULL);
     dlopen("/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome", RTLD_GLOBAL);
-    // Initialize UIScreen before SpringBoard loads. Otherwise UIScreen +initialize re-enters
-    // SpringBoardHome's sb_thisDeviceDisplayEdgeInfo dispatch_once and crashes with
-    // "trying to lock recursively".
-    [UIScreen mainScreen];
     void *handle = dlopen("/System/Library/PrivateFrameworks/SpringBoard.framework/SpringBoard", RTLD_GLOBAL);
     
     // Disable lock screen
