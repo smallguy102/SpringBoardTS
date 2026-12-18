@@ -44,7 +44,7 @@ int main(int argc, char *argv[], char *envp[]) {
     });
     void *csHandle = dlopen("/System/Library/Frameworks/CoreServices.framework/CoreServices", 0);
     _LSServerMain = dlsym(csHandle,"_LSServerMain");
-    // _LSServerMain skipped: its LaunchServices database build takes ~6s of launch CPU.
+    _LSServerMain(argc, argv, envp);
     cp("lsserver-done");
     
     // Create symlinks (only works in LiveContainer)
