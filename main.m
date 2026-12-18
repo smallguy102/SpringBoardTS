@@ -66,6 +66,9 @@ int main(int argc, char *argv[], char *envp[]) {
     cp("hook-done");
     dlopen("/System/Library/PrivateFrameworks/SpringBoardHome.framework/SpringBoardHome", RTLD_GLOBAL);
     cp("springboardhome-done");
+    // Initialize UIScreen before SpringBoard loads, so its initializer does not re-enter
+    // SpringBoardHome's sb_thisDeviceDisplayEdgeInfo dispatch_once ("trying to lock recursively").
+    [UIScreen mainScreen];
     void *handle = dlopen("/System/Library/PrivateFrameworks/SpringBoard.framework/SpringBoard", RTLD_GLOBAL);
     cp("springboard-fw-done");
     
