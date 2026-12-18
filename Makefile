@@ -11,6 +11,7 @@ SpringBoardTweak_FILES = Tweak.x
 SpringBoardTweak_CFLAGS = -fobjc-arc
 SpringBoardTweak_ARCHS = arm64 arm64e
 SpringBoardTweak_LDFLAGS = -undefined dynamic_lookup
+SpringBoardTweak_LOGOS_DEFAULT_GENERATOR = internal
 SpringBoardTweak_INSTALL_PATH = /Applications/SpringBoard.app
 SpringBoardTweak_FRAMEWORKS = CoreServices UIKit
 #SpringBoardTweak_PRIVATE_FRAMEWORKS = CommonUtilities UIKitServices WatchdogClient FrontBoard
