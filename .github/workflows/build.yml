@@ -31,9 +31,11 @@ jobs:
           # Installs what is missing; already-installed formulas are fine.
           brew install dpkg ldid make || true
           # Cached ldid can link a libplist version that no longer exists; rebuild it.
-          # Drop the stale ldid (linked to an old libplist) and install it fresh.
-          brew uninstall --ignore-dependencies --force ldid || true
-          brew install ldid
+          # Reinstall ldid only if the cached copy fails to run (stale libplist link).
+          if ! ldid -h >/dev/null 2>&1; then
+            brew uninstall --ignore-dependencies --force ldid || true
+            brew install --ignore-dependencies ldid
+          fi
           for lib in $(otool -L $(brew --prefix ldid)/bin/ldid | awk '/libplist|libcrypto/{print $1}'); do
             test -f "$lib" || { echo "ldid links missing $lib"; exit 1; }
           done
