@@ -185,7 +185,7 @@ kern_return_t catch_mach_exception_raise_state( mach_port_t exception_port, exce
         if (hooks[i].target == arm_thread_state64_get_pc(*old)) {
             *new = *old;
             *new_stateCnt = old_stateCnt;
-            arm_thread_state64_set_pc_fptr(*new, hooks[i].replacement);
+            arm_thread_state64_set_pc_fptr(*new, (void *)hooks[i].replacement);
             return KERN_SUCCESS;
         }
     }
